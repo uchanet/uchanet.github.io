@@ -369,7 +369,7 @@ body{min-height:100vh}
 </div>
 <div class="wrap">
 <main id="main-content" tabindex="-1">
-<div class="langbar" data-nt><div class="lang" role="group" aria-label="Language / Bahasa"><button type="button" data-lang="id" aria-pressed="true">Bahasa Indonesia</button><button type="button" data-lang="en" aria-pressed="false">English</button></div></div>
+<div class="langbar" data-nt><div class="lang" role="group" aria-label="Language / Bahasa"><button type="button" data-lang="id" aria-pressed="false">Bahasa Indonesia</button><button type="button" data-lang="en" aria-pressed="true">English</button></div></div>
 
 <header class="hero">
   <div class="kicker">DTSEN · desil 1 sampai 10</div>
@@ -581,9 +581,29 @@ function hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(funct
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 
 /* ============ Bahasa (ID/EN) ============ */
-var LANG='id';
-try{var _sv=localStorage.getItem('desil-lang');if(_sv==='en'||_sv==='id')LANG=_sv;}catch(e){}
+var LANG='en';
+try{var _sv=localStorage.getItem('desil-lang-v2');if(_sv==='en'||_sv==='id')LANG=_sv;}catch(e){}
 var EN={
+/* navigation */
+'Lewati navigasi':'Skip navigation',
+'Memahami Desil':'Understanding Deciles',
+'DTSEN · panduan interaktif':'DTSEN · interactive guide',
+'Jelajahi halaman':'Explore this page',
+'Navigasi halaman':'Page navigation',
+'Navigasi bagian':'Section navigation',
+'Alur pembentukan desil':'How deciles are formed',
+'Simulasi satu keluarga':'One-family simulation',
+'Kalkulator desil':'Decile calculator',
+'Proses di BPS':'The BPS process',
+'Sumber':'Sources',
+'Pelajari cara data keluarga dipadankan, diperingkat, lalu dikelompokkan menjadi sepuluh desil.':'See how family data is matched, ranked, and grouped into ten deciles.',
+'Layar penuh':'Full screen',
+'Sembunyikan sidebar':'Hide sidebar',
+'Tampilkan sidebar':'Show sidebar',
+'Buka navigasi':'Open navigation',
+'Tutup navigasi':'Close navigation',
+'Keluar dari layar penuh':'Exit full screen',
+'Keluar layar penuh':'Exit full screen',
 /* hero */
 'DTSEN · desil 1 sampai 10':'DTSEN · deciles 1 to 10',
 'Cara BPS menentukan desil':'How BPS determines deciles',
@@ -1687,7 +1707,7 @@ function mapEvents(){
 }
 
 function setLang(l){
-  LANG=l; try{localStorage.setItem('desil-lang',l);}catch(e){}
+  LANG=l; try{localStorage.setItem('desil-lang-v2',l);}catch(e){}
   applyStatic();
   Array.prototype.forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===LANG));});
   buildCAP();buildNav();updateCaption();syncPlay();
@@ -1695,6 +1715,7 @@ function setLang(l){
   buildTiles();buildICAP();buildINav();irender();iSet(iStage);
   resize();
   mapLabels();
+  window.dispatchEvent(new CustomEvent('desil-language-change',{detail:{lang:LANG}}));
 }
 Array.prototype.forEach.call(document.querySelectorAll('.lang button'),function(b){b.addEventListener('click',function(){var l=b.getAttribute('data-lang');if(l!==LANG)setLang(l);});});
 
@@ -1717,14 +1738,15 @@ if('IntersectionObserver' in window&&!reduceMotion){
 <script>
 (function(){
   var menu=document.getElementById('menu-toggle'),backdrop=document.querySelector('[data-close-sidebar]'),full=document.getElementById('fullscreen-toggle'),sidebar=document.getElementById('site-sidebar'),sideToggle=document.getElementById('sidebar-toggle');
-  function closeNav(){document.body.classList.remove('nav-open');if(menu){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Buka navigasi');}}
-  if(menu)menu.addEventListener('click',function(){var open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Tutup navigasi':'Buka navigasi');});
+  function closeNav(){document.body.classList.remove('nav-open');if(menu){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label',document.documentElement.lang==='en'?'Open navigation':'Buka navigasi');}}
+  if(menu)menu.addEventListener('click',function(){var open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',document.documentElement.lang==='en'?(open?'Close navigation':'Open navigation'):(open?'Tutup navigasi':'Buka navigasi'));});
   if(backdrop)backdrop.addEventListener('click',closeNav);
-  function syncSidebar(){if(!sideToggle)return;var hidden=document.body.classList.contains('sidebar-hidden');sideToggle.setAttribute('aria-pressed',String(hidden));sideToggle.setAttribute('aria-label',hidden?'Tampilkan sidebar':'Sembunyikan sidebar');sideToggle.title=hidden?'Tampilkan sidebar':'Sembunyikan sidebar';var label=sideToggle.querySelector('span');if(label)label.textContent=hidden?'Tampilkan sidebar':'Sembunyikan sidebar';}
+  function syncSidebar(){if(!sideToggle)return;var hidden=document.body.classList.contains('sidebar-hidden');sideToggle.setAttribute('aria-pressed',String(hidden));var en=document.documentElement.lang==='en',show=hidden?(en?'Show sidebar':'Tampilkan sidebar'):(en?'Hide sidebar':'Sembunyikan sidebar');sideToggle.setAttribute('aria-label',show);sideToggle.title=show;var label=sideToggle.querySelector('span');if(label)label.textContent=show;}
   if(sideToggle)sideToggle.addEventListener('click',function(){document.body.classList.toggle('sidebar-hidden');syncSidebar();});syncSidebar();
   if(sidebar)sidebar.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',closeNav);});
+  window.addEventListener('desil-language-change',function(){syncSidebar();syncFullscreen();if(menu){var open=document.body.classList.contains('nav-open');menu.setAttribute('aria-label',document.documentElement.lang==='en'?(open?'Close navigation':'Open navigation'):(open?'Tutup navigasi':'Buka navigasi'));}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav();});
-  function syncFullscreen(){if(!full)return;var active=!!document.fullscreenElement;full.setAttribute('aria-label',active?'Keluar dari layar penuh':'Aktifkan layar penuh');full.title=active?'Keluar dari layar penuh':'Layar penuh';var label=full.querySelector('span');if(label)label.textContent=active?'Keluar layar penuh':'Layar penuh';}
+  function syncFullscreen(){if(!full)return;var active=!!document.fullscreenElement;var en=document.documentElement.lang==='en',show=active?(en?'Exit full screen':'Keluar dari layar penuh'):(en?'Full screen':'Layar penuh');full.setAttribute('aria-label',show);full.title=show;var label=full.querySelector('span');if(label)label.textContent=show;}
   if(full)full.addEventListener('click',function(){if(document.fullscreenElement){document.exitFullscreen().catch(function(){});}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){});}});
   document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
   if('IntersectionObserver' in window){var links=Array.from(document.querySelectorAll('.side-nav a'));var targets=links.map(function(a){return document.querySelector(a.getAttribute('href'));}).filter(Boolean);var io=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){links.forEach(function(a){if(a.getAttribute('href')==='#'+entry.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}});},{rootMargin:'-18% 0px -68% 0px'});targets.forEach(function(target){io.observe(target);});}
