@@ -732,6 +732,7 @@ function applyStatic(){
   document.title=P('Cara BPS Menghitung Desil','How BPS Calculates Deciles');
 }
 collectStatic();
+Array.prototype.forEach.call(document.querySelectorAll('.lang button'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-lang')===LANG));});
 
 /* ============ Bagian A: animasi 100 keluarga ============ */
 var N = 100;
