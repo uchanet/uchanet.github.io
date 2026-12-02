@@ -326,6 +326,14 @@ body{min-height:100vh}
 @media(max-width:480px){.appbar button{min-height:36px;padding:6px 9px;font-size:12.5px}.appbar{gap:6px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.sidebar,.sidebar-backdrop,.skip-link{transition:none}}
 
+
+/* Desktop sidebar visibility control */
+.side-toggle{display:inline-flex}
+.sidebar-hidden .sidebar{transform:translateX(-105%)}
+.sidebar-hidden .wrap{margin-left:auto;margin-right:auto}
+.sidebar-hidden .appbar{margin-left:0;margin-right:calc((100vw - 100%)/-2)}
+@media(max-width:900px){.side-toggle{display:none}}
+
 </style>
 </head>
 <body>
@@ -351,6 +359,9 @@ body{min-height:100vh}
 <div class="appbar">
   <button class="menu-button" type="button" id="menu-toggle" aria-controls="site-sidebar" aria-expanded="false" aria-label="Buka navigasi">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span>
+  </button>
+  <button type="button" id="sidebar-toggle" class="side-toggle" aria-pressed="false" aria-label="Sembunyikan sidebar" title="Sembunyikan sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM9 4v16"/></svg><span>Sembunyikan sidebar</span>
   </button>
   <button type="button" id="fullscreen-toggle" aria-label="Aktifkan layar penuh" title="Layar penuh">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg><span>Layar penuh</span>
@@ -1705,10 +1716,12 @@ if('IntersectionObserver' in window&&!reduceMotion){
 
 <script>
 (function(){
-  var menu=document.getElementById('menu-toggle'),backdrop=document.querySelector('[data-close-sidebar]'),full=document.getElementById('fullscreen-toggle'),sidebar=document.getElementById('site-sidebar');
+  var menu=document.getElementById('menu-toggle'),backdrop=document.querySelector('[data-close-sidebar]'),full=document.getElementById('fullscreen-toggle'),sidebar=document.getElementById('site-sidebar'),sideToggle=document.getElementById('sidebar-toggle');
   function closeNav(){document.body.classList.remove('nav-open');if(menu){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Buka navigasi');}}
   if(menu)menu.addEventListener('click',function(){var open=document.body.classList.toggle('nav-open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Tutup navigasi':'Buka navigasi');});
   if(backdrop)backdrop.addEventListener('click',closeNav);
+  function syncSidebar(){if(!sideToggle)return;var hidden=document.body.classList.contains('sidebar-hidden');sideToggle.setAttribute('aria-pressed',String(hidden));sideToggle.setAttribute('aria-label',hidden?'Tampilkan sidebar':'Sembunyikan sidebar');sideToggle.title=hidden?'Tampilkan sidebar':'Sembunyikan sidebar';var label=sideToggle.querySelector('span');if(label)label.textContent=hidden?'Tampilkan sidebar':'Sembunyikan sidebar';}
+  if(sideToggle)sideToggle.addEventListener('click',function(){document.body.classList.toggle('sidebar-hidden');syncSidebar();});syncSidebar();
   if(sidebar)sidebar.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',closeNav);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav();});
   function syncFullscreen(){if(!full)return;var active=!!document.fullscreenElement;full.setAttribute('aria-label',active?'Keluar dari layar penuh':'Aktifkan layar penuh');full.title=active?'Keluar dari layar penuh':'Layar penuh';var label=full.querySelector('span');if(label)label.textContent=active?'Keluar layar penuh':'Layar penuh';}
