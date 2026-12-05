@@ -313,7 +313,7 @@ body{min-height:100vh}
 .appbar svg{width:17px;height:17px;flex:none}
 .sidebar-backdrop{display:none}
 .wrap{max-width:1160px;margin:0 auto 0 calc(var(--sidebar-width) + max(24px, (100vw - var(--sidebar-width) - 1160px)/2));padding:0 24px 72px}
-@media(max-width:900px){
+@media(max-width:1100px){
   :root{--sidebar-width:0px}
   .wrap{max-width:850px;margin:0 auto;padding:0 18px 64px}
   .appbar{height:58px;margin:0 -18px;padding:0 18px}
@@ -332,7 +332,65 @@ body{min-height:100vh}
 .sidebar-hidden .sidebar{transform:translateX(-105%)}
 .sidebar-hidden .wrap{margin-left:auto;margin-right:auto}
 .sidebar-hidden .appbar{margin-left:0;margin-right:calc((100vw - 100%)/-2)}
-@media(max-width:900px){.side-toggle{display:none}}
+@media(max-width:1100px){.side-toggle{display:none}}
+
+
+/* Responsive refinements */
+@media (min-width:901px) and (max-width:1100px){
+  .wrap{max-width:960px}
+  .calc-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .result-col{display:contents;position:static;max-height:none;overflow:visible}
+  .result-card{position:sticky;top:64px}
+  .breakdown{order:2}
+  .gmain{grid-template-columns:minmax(0,1fr)}
+  .int-board{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .wrap{padding-inline:14px}
+  .appbar{margin-inline:-14px;padding-inline:14px}
+  .hero{padding-top:16px}
+  h1{font-size:clamp(32px,8.5vw,48px)}
+  .lead{font-size:16px}
+  section{margin-top:34px}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .stage-top{align-items:stretch}
+  .stepnav{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .stepnav button{flex:none}
+  .ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
+  .ctl button{min-height:42px;justify-content:center;padding-inline:5px;font-size:12px;line-height:1.15}
+  .caption{padding:6px 14px 16px}
+  .math{font-size:12px;overflow-wrap:anywhere}
+  .int-board{padding:10px}
+  .irow{grid-template-columns:minmax(0,1fr) minmax(72px,34%) 76px;gap:4px 5px}
+  .irow .rf{font-size:12px}
+  .irow .rm{font-size:11.5px}
+  .row{grid-template-columns:minmax(0,1fr) 42px minmax(78px,96px);gap:4px 6px;padding-inline:5px;font-size:13px}
+  .row .m,.row .c{font-size:11.5px}
+  .row.head{font-size:11px}
+  .result-card{top:64px}
+  .dchip b{font-size:30px}
+  .est b{font-size:16px}
+  .geo-card{padding:10px}
+  .gctl{gap:10px}
+  .gctl .gfield{flex:1 1 130px}
+  .gfield select,.gfield input[type=search]{width:100%}
+  #gmap{aspect-ratio:1.2}
+  .gside{padding:11px}
+}
+@media (max-width:380px){
+  .wrap{padding-inline:11px}
+  .appbar{margin-inline:-11px;padding-inline:11px}
+  .stepnav{gap:4px}
+  .stepnav button{padding:4px}
+  .ctl{gap:4px}
+  .ctl button{font-size:11px}
+  .int-board{padding:8px}
+  .irow{grid-template-columns:minmax(0,1fr) 76px 68px}
+  .irow .rf,.irow .rm{font-size:11px}
+  .row{grid-template-columns:minmax(0,1fr) 36px 82px;gap:4px}
+  .row .m,.row .c{font-size:10.5px}
+}
 
 </style>
 </head>
