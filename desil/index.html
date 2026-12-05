@@ -843,7 +843,7 @@ function targets(s){return fam.map(function(f){var p=pos(s,f);return {x:p.x,y:p.
 
 function resize(){
   var w = cv.parentElement.getBoundingClientRect().width - 16;
-  W = Math.max(280, Math.floor(w)); small = W<560; H = small?360:420;
+  W = Math.max(240, Math.floor(w)); small = W<560; H = small?360:420;
   dpr = Math.min(window.devicePixelRatio||1,2);
   cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1783,6 +1783,7 @@ if(LANG==='en'){applyStatic();Array.prototype.forEach.call(document.querySelecto
 resize(); updateCaption(); syncPlay();
 mapLoad();
 window.addEventListener('resize',function(){resize();mapResize();});
+if('ResizeObserver' in window){var stageBoxObserver=new ResizeObserver(function(){var nextW=Math.max(240,Math.floor(cv.parentElement.getBoundingClientRect().width-16));if(nextW!==W)resize();});stageBoxObserver.observe(cv.parentElement);}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draw();});
 new MutationObserver(function(){resize();if(gReady)mapRecolor();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');(mq.addEventListener?mq.addEventListener.bind(mq,'change'):mq.addListener.bind(mq))(function(){resize();});}
